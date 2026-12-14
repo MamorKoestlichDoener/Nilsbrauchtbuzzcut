@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090806">
+<title>Nils braucht Buzzcut</title>
+<style>
+:root{--gold:#e8b94f;--gold2:#ffdf86;--bg:#090806;--panel:#15110a;--muted:#a99a78}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#49300b 0%,#100d07 42%,#070706 80%);color:#f8edcf;font-family:Georgia,"Times New Roman",serif}
+header{padding:42px 18px 26px;text-align:center;border-bottom:1px solid #8e6825;box-shadow:0 4px 28px #b17a1d22}
+.crown{font-size:36px;color:var(--gold2);text-shadow:0 0 18px #f4bd46}
+h1{font-size:clamp(2.2rem,7vw,4.7rem);line-height:1.04;margin:8px 0;color:var(--gold2);text-shadow:0 0 22px #d99b2b88}
+.subtitle{color:#d9bd7a;font-style:italic;font-size:1.1rem}
+nav{display:flex;justify-content:center;gap:26px;padding:14px;flex-wrap:wrap;border-bottom:1px solid #5b431c}
+nav a{color:#e9c66e;text-decoration:none}
+nav a:hover{color:white}
+main{width:min(1080px,92%);margin:34px auto}
+.hero{display:grid;grid-template-columns:minmax(230px, .85fr) 1.15fr;gap:28px;align-items:center}
+.photo{width:100%;height:430px;object-fit:cover;object-position:center 25%;border:2px solid var(--gold);border-radius:16px;box-shadow:0 0 28px #d69a3150}
+.panel{background:linear-gradient(145deg,#1b160d,#0d0c09);border:1px solid #a87a2b;border-radius:17px;padding:26px;box-shadow:0 0 22px #bd862022}
+h2{color:var(--gold2);font-size:clamp(1.7rem,4vw,2.4rem);text-align:center;margin:0 0 22px}
+.vote-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.vote-choice{position:relative}
+.vote-choice input{position:absolute;opacity:0}
+.vote-choice label{display:block;text-align:center;padding:13px;border:2px solid var(--gold);border-radius:999px;font-size:1.6rem;color:var(--gold2);cursor:pointer;transition:.2s}
+.vote-choice input:checked+label,.vote-choice label:hover{background:linear-gradient(#ffe49a,#c48a21);color:#160f04;box-shadow:0 0 18px #e8b94f77}
+label.field{display:block;color:var(--gold2);margin:13px 0 7px;font-size:1.05rem}
+input[type=text],textarea,input[type=password]{width:100%;padding:13px;background:#090909;color:#fff0c8;border:1px solid #a87a2b;border-radius:8px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:#ffe08a;box-shadow:0 0 10px #e8b94f55}
+textarea{min-height:88px;resize:vertical}
+button{border:0;border-radius:999px;padding:12px 25px;background:linear-gradient(#ffe49a,#c28a24);color:#211605;font-weight:bold;font-family:inherit;font-size:1rem;cursor:pointer;box-shadow:0 4px 15px #d99b2b33}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.submit{display:block;margin:20px auto 0;min-width:190px}
+.note{text-align:center;color:#cbb77e;font-size:.92rem;margin:14px 0 0}
+#status{text-align:center;min-height:24px;color:#ffe08a;margin-top:12px}
+section{margin-top:30px}
+.section-title{display:flex;align-items:center;gap:14px;color:var(--gold2);font-size:1.8rem;margin:0 0 15px}
+.section-title:after,.section-title:before{content:"";height:1px;background:linear-gradient(90deg,transparent,#a77b2d);flex:1}
+.section-title:after{background:linear-gradient(90deg,#a77b2d,transparent)}
+.rating-list{list-style:none;padding:0;margin:0}
+.rating-list li{display:grid;grid-template-columns:1fr 90px 130px;gap:10px;padding:11px 8px;border-bottom:1px solid #604719;align-items:center}
+.rating-list .yes{justify-self:center;background:#b88a24;color:#170f03;padding:3px 15px;border-radius:20px;font-weight:bold}
+.time{color:#a99a78;text-align:right;font-size:.9rem}
+.empty{color:#a99a78;text-align:center;padding:20px}
+footer{text-align:center;padding:34px 12px 20px;color:#806c45}
+#dev-link{font-size:11px;color:#51462f;text-decoration:none;letter-spacing:1px}
+#dev-link:hover{color:#c8a75e}
+#dev-panel{display:none;margin-top:14px}
+.dev-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:22px}
+.dev-vote{padding:9px 0;border-bottom:1px solid #4b3919;font-size:.95rem}
+.dev-vote small{display:block;color:#b8a77f;margin-top:4px}
+.dev-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.secondary{background:#292014;color:#e8c66f;border:1px solid #98702a}
+.danger{background:#3a1712;color:#ffb6a8;border:1px solid #88483b}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.photo{height:340px;max-width:460px;margin:auto}.panel{padding:20px}.dev-grid{grid-template-columns:1fr}.rating-list li{grid-template-columns:1fr 60px}.time{grid-column:1/-1;text-align:left}}
+</style>
+</head>
+<body>
+<header>
+ <div class="crown">♛</div>
+ <h1>Nils braucht Buzzcut</h1>
+ <div class="subtitle">Ein Buzzcut. Eine Entscheidung. Deine Meinung.</div>
+</header>
+<nav><a href="#abstimmung">Abstimmung</a><a href="#bewertungen">Bewertungen</a><a href="#dev-access">Dev Access</a></nav>
+<main>
+ <div class="hero">
+  <img class="photo" src="buzzcut.png" alt="Beispielbild eines Buzzcuts">
+  <div class="panel" id="abstimmung">
+   <h2>Braucht Nils einen Buzzcut?</h2>
+   <form id="vote-form">
+    <div class="vote-options">
+     <div class="vote-choice"><input type="radio" name="vote" id="yes" value="Ja" required><label for="yes">Ja</label></div>
+     <div class="vote-choice"><input type="radio" name="vote" id="no" value="Nein"><label for="no">Nein</label></div>
+    </div>
+    <label class="field" for="voter-name">Name oder Spitzname:</label>
+    <input id="voter-name" type="text" maxlength="32" placeholder="z. B. Felix" required>
+    <label class="field" for="reason">Begründung:</label>
+    <textarea id="reason" maxlength="500" placeholder="Deine Begründung (wird nicht öffentlich gezeigt)"></textarea>
+    <button class="submit" type="submit">Abstimmen</button>
+    <p class="note">Dein Name wird öffentlich gezeigt, aber deine Begründung nicht.</p>
+    <div id="status" role="status"></div>
+   </form>
+  </div>
+ </div>
+ <section id="bewertungen">
+  <h2 class="section-title">★ Aktuelle Bewertungen</h2>
+  <div class="panel"><ul class="rating-list" id="public-ratings"><li class="empty">Noch keine Bewertungen. Sei die erste Person!</li></ul></div>
+ </section>
+ <footer id="dev-access">
+  <a id="dev-link" href="#dev-access">Dev Access</a>
+  <div id="dev-panel" class="panel">
+   <h2>♛ Entwicklerbereich</h2>
+   <div id="login-area">
+    <label class="field" for="dev-password">Passwort</label>
+    <input id="dev-password" type="password" placeholder="Dev-Passwort">
+    <button class="submit" id="login-button" type="button">Zugriff erhalten</button>
+    <p class="note" id="login-status"></p>
+   </div>
+   <div id="admin-area" style="display:none">
+    <div class="dev-grid">
+     <div>
+      <h3 style="color:#e8c66f">Bewertung hinzufügen</h3>
+      <p class="note" style="text-align:left">Fügt eine öffentliche Ja-Bewertung mit einem zufälligen deutschen Namen hinzu.</p>
+      <button id="add-random" type="button">+ Zufällige Ja-Bewertung</button>
+      <div class="dev-actions"><button class="secondary" id="logout" type="button">Abmelden</button><button class="danger" id="clear-all" type="button">Alle Bewertungen löschen</button></div>
+     </div>
+     <div><h3 style="color:#e8c66f">Alle Stimmen – intern</h3><div id="private-ratings"></div></div>
+    </div>
+   </div>
+  </div>
+ </footer>
+</main>
+<script>
+const STORAGE_KEY = "nils-buzzcut-votes-v1";
+const PASSWORD = "Nilsbrauchteinbuzzcut!";
+const names = ["Felix","Tom","Harald","Gudrun","Maximilian","Laura","Martin","Sabine","Michael","Anna","Stefan","Claudia","Jonas","Petra","Lukas","Monika","Paul","Katrin","Andreas","Julia"];
+let votes = [];
+let loggedIn = false;
+try { votes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); if(!Array.isArray(votes)) votes=[]; } catch { votes=[]; }
+const $ = id => document.getElementById(id);
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(votes)); render(); }
+function when(ts){ const mins=Math.max(0,Math.floor((Date.now()-ts)/60000)); return mins<1?"gerade eben":mins===1?"vor 1 Minute":`vor ${mins} Minuten`; }
+function render(){
+ const list=$("public-ratings");
+ if(!votes.length){list.innerHTML='<li class="empty">Noch keine Bewertungen. Sei die erste Person!</li>';}
+ else {list.innerHTML=[...votes].reverse().map(v=>`<li><span>${escapeHTML(v.name)}</span><span class="yes">Ja</span><span class="time">${when(v.time)}</span></li>`).join("");}
+ if(loggedIn){
+  $("private-ratings").innerHTML=votes.length?votes.map(v=>`<div class="dev-vote"><strong>${escapeHTML(v.name)}</strong> — <strong>${escapeHTML(v.vote)}</strong><small>Begründung: ${escapeHTML(v.reason || "Keine Begründung angegeben.")}</small></div>`).join(""):'<p class="empty">Noch keine Stimmen vorhanden.</p>';
+ }
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("vote-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const selected=document.querySelector('input[name="vote"]:checked');
+ const name=$("voter-name").value.trim();
+ if(!selected||!name){$("status").textContent="Bitte wähle Ja oder Nein und gib einen Namen ein.";return;}
+ votes.push({name,vote:selected.value,reason:$("reason").value.trim(),time:Date.now()});
+ save(); $("vote-form").reset(); $("status").textContent="Danke für deine Stimme!";
+});
+$("dev-link").addEventListener("click",()=>{$("dev-panel").style.display="block";});
+$("login-button").addEventListener("click",()=>{
+ if($("dev-password").value===PASSWORD){loggedIn=true;$("login-area").style.display="none";$("admin-area").style.display="block";$("login-status").textContent="";render();}
+ else $("login-status").textContent="Falsches Passwort.";
+});
+$("dev-password").addEventListener("keydown",e=>{if(e.key==="Enter")$("login-button").click();});
+$("logout").addEventListener("click",()=>{loggedIn=false;$("admin-area").style.display="none";$("login-area").style.display="block";$("dev-password").value="";});
+$("add-random").addEventListener("click",()=>{
+ const available=names.filter(n=>!votes.some(v=>v.name.toLowerCase()===n.toLowerCase()));
+ const name=(available.length?available:names)[Math.floor(Math.random()*(available.length||names.length))];
+ votes.push({name,vote:"Ja",reason:"Vom Dev hinzugefügte Ja-Bewertung.",time:Date.now(),dev:true});save();
+});
+$("clear-all").addEventListener("click",()=>{if(confirm("Wirklich alle Bewertungen löschen?")){votes=[];save();}});
+render();
+</script>
+</body>
+</html>
