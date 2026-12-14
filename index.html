@@ -114,46 +114,56 @@ footer{text-align:center;padding:34px 12px 20px;color:#806c45}
  </footer>
 </main>
 <script>
-const STORAGE_KEY = "nils-buzzcut-votes-v1";
-const PASSWORD = "Nilsbrauchteinbuzzcut!";
-const names = ["Felix","Tom","Harald","Gudrun","Maximilian","Laura","Martin","Sabine","Michael","Anna","Stefan","Claudia","Jonas","Petra","Lukas","Monika","Paul","Katrin","Andreas","Julia"];
 let votes = [];
 let loggedIn = false;
-try { votes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); if(!Array.isArray(votes)) votes=[]; } catch { votes=[]; }
+const names = ["Felix","Tom","Harald","Gudrun","Maximilian","Laura","Martin","Sabine","Michael","Anna","Stefan","Claudia","Jonas","Petra","Lukas","Monika","Paul","Katrin","Andreas","Julia"];
 const $ = id => document.getElementById(id);
-function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(votes)); render(); }
-function when(ts){ const mins=Math.max(0,Math.floor((Date.now()-ts)/60000)); return mins<1?"gerade eben":mins===1?"vor 1 Minute":`vor ${mins} Minuten`; }
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function when(ts){const mins=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/60000));return mins<1?"gerade eben":mins===1?"vor 1 Minute":`vor ${mins} Minuten`;}
 function render(){
  const list=$("public-ratings");
- if(!votes.length){list.innerHTML='<li class="empty">Noch keine Bewertungen. Sei die erste Person!</li>';}
- else {list.innerHTML=[...votes].reverse().map(v=>`<li><span>${escapeHTML(v.name)}</span><span class="yes">Ja</span><span class="time">${when(v.time)}</span></li>`).join("");}
- if(loggedIn){
-  $("private-ratings").innerHTML=votes.length?votes.map(v=>`<div class="dev-vote"><strong>${escapeHTML(v.name)}</strong> — <strong>${escapeHTML(v.vote)}</strong><small>Begründung: ${escapeHTML(v.reason || "Keine Begründung angegeben.")}</small></div>`).join(""):'<p class="empty">Noch keine Stimmen vorhanden.</p>';
- }
+ if(!votes.length) list.innerHTML='<li class="empty">Noch keine Bewertungen. Sei die erste Person!</li>';
+ else list.innerHTML=[...votes].reverse().map(v=>`<li><span>${escapeHTML(v.name)}</span><span class="yes">Ja</span><span class="time">${when(v.created_at)}</span></li>`).join("");
+ if(loggedIn) loadPrivateVotes();
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("vote-form").addEventListener("submit",e=>{
- e.preventDefault();
- const selected=document.querySelector('input[name="vote"]:checked');
- const name=$("voter-name").value.trim();
- if(!selected||!name){$("status").textContent="Bitte wähle Ja oder Nein und gib einen Namen ein.";return;}
- votes.push({name,vote:selected.value,reason:$("reason").value.trim(),time:Date.now()});
- save(); $("vote-form").reset(); $("status").textContent="Danke für deine Stimme!";
+async function loadVotes(){
+ try{const r=await fetch('/api/votes',{cache:'no-store'});if(!r.ok)throw new Error('Laden fehlgeschlagen');votes=await r.json();render();}
+ catch(e){$("status").textContent='Abstimmungen konnten gerade nicht geladen werden.';}
+}
+async function loadPrivateVotes(){
+ try{const r=await fetch('/api/admin/votes',{cache:'no-store'});if(r.status===401){loggedIn=false;showLogin();return;}if(!r.ok)throw new Error();const all=await r.json();
+ $("private-ratings").innerHTML=all.length?all.map(v=>`<div class="dev-vote"><strong>${escapeHTML(v.name)}</strong> — <strong>${escapeHTML(v.vote)}</strong><small>Begründung: ${escapeHTML(v.reason||'Keine Begründung angegeben.')}</small></div>`).join(''):'<p class="empty">Noch keine Stimmen vorhanden.</p>';
+ }catch(e){$("private-ratings").textContent='Interne Bewertungen konnten nicht geladen werden.';}
+}
+function showLogin(){$("admin-area").style.display='none';$("login-area").style.display='block';}
+$("vote-form").addEventListener('submit',async e=>{
+ e.preventDefault();const selected=document.querySelector('input[name="vote"]:checked');const name=$("voter-name").value.trim();
+ if(!selected||!name){$("status").textContent='Bitte wähle Ja oder Nein und gib einen Namen ein.';return;}
+ const btn=$("vote-form").querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Wird gespeichert…';
+ try{const r=await fetch('/api/votes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,vote:selected.value,reason:$("reason").value.trim()})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Speichern fehlgeschlagen');
+ $("vote-form").reset();$("status").textContent='Danke! Deine Stimme wurde für alle gespeichert.';await loadVotes();
+ }catch(err){$("status").textContent=err.message;}finally{btn.disabled=false;btn.textContent='Abstimmen';}
 });
-$("dev-link").addEventListener("click",()=>{$("dev-panel").style.display="block";});
-$("login-button").addEventListener("click",()=>{
- if($("dev-password").value===PASSWORD){loggedIn=true;$("login-area").style.display="none";$("admin-area").style.display="block";$("login-status").textContent="";render();}
- else $("login-status").textContent="Falsches Passwort.";
+$("dev-link").addEventListener('click',()=>{$("dev-panel").style.display='block';});
+$("login-button").addEventListener('click',async()=>{
+ const status=$("login-status");status.textContent='Prüfe Passwort…';
+ try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$("dev-password").value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Falsches Passwort.');
+ loggedIn=true;$("login-area").style.display='none';$("admin-area").style.display='block';status.textContent='';await loadPrivateVotes();
+ }catch(e){status.textContent=e.message;}
 });
-$("dev-password").addEventListener("keydown",e=>{if(e.key==="Enter")$("login-button").click();});
-$("logout").addEventListener("click",()=>{loggedIn=false;$("admin-area").style.display="none";$("login-area").style.display="block";$("dev-password").value="";});
-$("add-random").addEventListener("click",()=>{
- const available=names.filter(n=>!votes.some(v=>v.name.toLowerCase()===n.toLowerCase()));
- const name=(available.length?available:names)[Math.floor(Math.random()*(available.length||names.length))];
- votes.push({name,vote:"Ja",reason:"Vom Dev hinzugefügte Ja-Bewertung.",time:Date.now(),dev:true});save();
+$("dev-password").addEventListener('keydown',e=>{if(e.key==='Enter')$("login-button").click();});
+$("logout").addEventListener('click',async()=>{await fetch('/api/admin/logout',{method:'POST'});loggedIn=false;$("dev-password").value='';showLogin();});
+$("add-random").addEventListener('click',async()=>{
+ const btn=$("add-random");btn.disabled=true;
+ try{const r=await fetch('/api/admin/add-random',{method:'POST'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Fehler');await loadVotes();await loadPrivateVotes();}
+ catch(e){alert(e.message);}finally{btn.disabled=false;}
 });
-$("clear-all").addEventListener("click",()=>{if(confirm("Wirklich alle Bewertungen löschen?")){votes=[];save();}});
-render();
+$("clear-all").addEventListener('click',async()=>{
+ if(!confirm('Wirklich alle Bewertungen löschen?'))return;
+ try{const r=await fetch('/api/admin/clear',{method:'DELETE'});if(!r.ok)throw new Error('Löschen fehlgeschlagen');await loadVotes();await loadPrivateVotes();}
+ catch(e){alert(e.message);}
+});
+loadVotes();setInterval(loadVotes,10000);
 </script>
 </body>
 </html>
